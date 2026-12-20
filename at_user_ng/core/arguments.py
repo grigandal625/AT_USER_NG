@@ -7,6 +7,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _env_int(env_name: str, default: int) -> int:
+    value = os.getenv(env_name)
+    if not value:
+        return default
+    return int(value)
+
+
 def get_args() -> dict:
     parser = argparse.ArgumentParser(
         prog="at-user",
@@ -36,7 +43,7 @@ def get_args() -> dict:
         "--db_port",
         help="Database port",
         type=int,
-        default=int(os.getenv("DB_PORT", 5432)),
+        default=_env_int("DB_PORT", 5432),
     )
     parser.add_argument(
         "--db_name",
@@ -70,7 +77,7 @@ def get_args() -> dict:
         dest="port",
         help="RabbitMQ port to connect",
         type=int,
-        default=int(os.getenv("RABBITMQ_PORT", 5672)),
+        default=_env_int("RABBITMQ_PORT", 5672),
     )
     parser.add_argument(
         "-L",
@@ -119,10 +126,13 @@ def get_args() -> dict:
         dest="server_port",
         help="Server port",
         type=int,
-        default=int(os.getenv("SERVER_PORT", 8000)),
+        default=_env_int("SERVER_PORT", 8000),
     )
 
-    args = vars(parser.parse_args())
+    # parse_known_args: get_args may be called during Django settings import
+    # (e.g. `manage.py <command>`), where sys.argv contains foreign arguments.
+    args, _ = parser.parse_known_args()
+    args = vars(args)
 
     env_mapping = {
         "db_host": "DB_HOST",
@@ -133,7 +143,7 @@ def get_args() -> dict:
         "db_engine": "DB_ENGINE",
         "host": "RABBITMQ_HOST",
         "port": "RABBITMQ_PORT",
-        "login": "RABBITMQ_LOGIN",
+        "rabbitmq_login": "RABBITMQ_LOGIN",
         "password": "RABBITMQ_PASSWORD",
         "vhost": "RABBITMQ_VHOST",
         "server_host": "SERVER_HOST",

@@ -34,17 +34,19 @@ def get_django_settings_module() -> str:
         command,
         shell=True,
         stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
 
     process.wait()
 
     if process.returncode != 0:
+        error_result = 'unknown error'
         if process.stderr:
             error_result = process.stderr.read().decode()
             if error_result:
                 logger.error(error_result)
         raise Exception(
-            f"Failed to get settings module with command: \n\n {command}")
+            f"Failed to get settings module with command: \n\n {command} \n\n {error_result}")
 
     command_result = process.stdout.read().decode()
 
